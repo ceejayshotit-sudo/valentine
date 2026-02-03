@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>One Small Test 😌❤️</title>
+
+  <style>
+    body{
+      margin:0;
+      min-height:100vh;
+      display:flex;
+      justify-content:center;
+      align-items:center;
+      text-align:center;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+      background: linear-gradient(135deg, #ff9a9e, #fad0c4);
+      padding:16px;
+      overflow:hidden;
+    }
+
+    .box{
+      width:min(460px, 100%);
+      background:#fff;
+      border-radius:18px;
+      padding:28px 22px;
+      box-shadow:0 14px 28px rgba(0,0,0,.18);
+      position:relative; /* runaway NO bounds */
+    }
+
+    h1{ color:#e6005c; margin:0 0 10px; }
+    p{ color:#444; line-height:1.4; margin:10px 0; }
+    .small{ font-size:14px; opacity:.85; }
+
+    input{
+      width:85%;
+      padding:12px 14px;
+      border-radius:12px;
+      border:1px solid #ddd;
+      font-size:16px;
+      outline:none;
+    }
+    input:focus{ border-color:#e6005c; }
+
+    button{
+      border:none;
+      border-radius:12px;
+      padding:12px 18px;
+      font-size:16px;
+      cursor:pointer;
+      margin:10px 6px 0;
+      user-select:none;
+      transition: transform .06s ease;
+      touch-action: manipulation;
+    }
+    button:active{ transform: scale(0.98); }
+
+    .yes{ background:#e6005c; color:#fff; }
+    .no{ background:#eee; color:#222; }
+
+    .option{
+      background:#f3f3f3;
+      width:100%;
+      display:block;
+      margin-top:10px;
+    }
+
+    .hidden{ display:none; }
+
+    /* ===== Heartbeat effects ===== */
+    @keyframes heartbeat {
+      0%   { transform: scale(1); }
+      14%  { transform: scale(1.18); }
+      28%  { transform: scale(1.03); }
+      42%  { transform: scale(1.25); }
+      70%  { transform: scale(1); }
+      100% { transform: scale(1); }
+    }
+
+    @keyframes pulseGlow {
+      0%   { box-shadow: 0 14px 28px rgba(0,0,0,.18); }
+      50%  { box-shadow: 0 18px 38px rgba(230,0,92,.28); }
+      100% { box-shadow: 0 14px 28px rgba(0,0,0,.18); }
+    }
+
+    .beat { animation: heartbeat 1s ease-in-out infinite; display:inline-block; }
+    .card-love { animation: pulseGlow 1.2s ease-in-out infinite; }
+
+    .floating-heart{
+      position:absolute;
+      inset:0;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      font-size:84px;
+      pointer-events:none;
+      opacity:0;
+      transform: translateY(10px) scale(0.95);
+      transition: opacity .25s ease, transform .25s ease;
+    }
+    .floating-heart.show{
+      opacity:0.9;
+      transform: translateY(0) scale(1);
+    }
+
+    /* Runaway NO positioning inside the card */
+    .runaway{
+      position:absolute;
+      left: 50%;
+      top: 78%;
+      transform: translate(-50%, -50%);
+      margin:0;
+    }
+
+    /* Fix newline rendering for final message */
+    #finalMsg { white-space: pre-line; }
+
+    /* Respect reduced-motion preferences */
+    @media (prefers-reduced-motion: reduce) {
+      .beat, .card-love { animation: none !important; }
+      .floating-heart { transition: none !important; }
+    }
+  </style>
+</head>
+
+<body>
+
+<!-- STEP 1 -->
+<section class="box" id="step1">
+  <h1>Hey beautiful 👀❤️</h1>
+  <p>Before I ask you something important…<br>what’s your name? 😌</p>
+
+  <input id="herName" placeholder="Your name here 💕" maxlength="24" />
+  <br>
+  <button class="yes" id="continueBtn">Continue 💌</button>
+  <p class="small">No pressure… but also pressure 😭</p>
+</section>
+
+<!-- STEP 2 -->
+<section class="box hidden" id="step2">
+  <h1 id="greeting"></h1>
+  <p>Quick test 😏<br>Who owns your heart? 💘</p>
+  <div id="options"></div>
+</section>
+
+<!-- STEP 3 -->
+<section class="box hidden" id="step3">
+  <div class="floating-heart" id="heartOverlay">💖</div>
+
+  <h1>Unlocked 🔓❤️</h1>
+  <p id="unlockMsg"></p>
+
+  <h2 style="color:#e6005c; margin:14px 0 6px;">
+    Will you be my Valentine? 🌹💖
+  </h2>
+
+  <button class="yes" id="finalYes">YES 😍</button>
+  <button class="no runaway" id="finalNo">No 🙃</button>
+
+  <p class="small">Correct answer only 😌</p>
+</section>
+
+<!-- STEP 4 -->
+<section class="box hidden" id="step4">
+  <h1>She said YES 😭💖</h1>
+  <p id="finalMsg"></p>
+  <p style="margin-top:14px; font-weight:700; color:#e6005c;">
+    Happy Valentine’s Day 🌹
+  </p>
+</section>
+
+<script>
+  "use strict";
+
+  // ===== CONFIG =====
+  const YOUR_NAME = "Ceejay";
+
+  // ===== HELPERS =====
+  const $ = (id) => document.getElementById(id);
+  const clean = (s) => (s || "").trim().replace(/\s+/g, " ");
+
+  function show(step) {
+    ["step1","step2","step3","step4"].forEach(s => $(s).classList.add("hidden"));
+    $(step).classList.remove("hidden");
+  }
+
+  function shuffle(arr) {
+    for (let i = arr.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [arr[i], arr[j]] = [arr[j], arr[i]];
+    }
+    return arr;
+  }
+
+  function randInt(min, max) {
+    return Math.floor(Math.random() * (max - min + 1)) + min;
+  }
+
+  // ===== STATE =====
+  let herName = "";
+
+  // ===== STEP 1 =====
+  $("continueBtn").addEventListener("click", () => {
+    const name = clean($("herName").value);
+    if (!name) {
+      alert("Hey 😌 I need your name first ❤️");
+      $("herName").focus();
+      return;
+    }
+    herName = name;
+
+    $("greeting").textContent = `Alright ${herName} 😍`;
+    renderOptions();
+    show("step2");
+  });
+
+  $("herName").addEventListener("keydown", (e) => {
+    if (e.key === "Enter") $("continueBtn").click();
+  });
+
+  // ===== STEP 2 =====
+  function renderOptions() {
+    const options = shuffle([
+      { text: "Some guy 🙃", ok: false },
+      { text: YOUR_NAME, ok: true },
+      { text: "That guy from TikTok 😭", ok: false }
+    ]);
+
+    const container = $("options");
+    container.innerHTML = "";
+
+    options.forEach(opt => {
+      const btn = document.createElement("button");
+      btn.className = "option";
+      btn.type = "button";
+      btn.textContent = opt.text;
+
+      btn.addEventListener("click", () => {
+        if (!opt.ok) {
+          alert("Wrong 😌 Try again, my love ❤️");
+          return;
+        }
+
+        $("unlockMsg").textContent = `${herName}… I knew you’d pass 😌💘`;
+        show("step3");
+
+        // Wait for layout to actually paint, then place runaway button safely
+        requestAnimationFrame(() => placeNoButton());
+      });
+
+      container.appendChild(btn);
+    });
+  }
+
+  // ===== STEP 3: Runaway NO button =====
+  const noBtn = $("finalNo");
+  const step3 = $("step3");
+
+  function placeNoButton() {
+    // If step3 is hidden, bail (prevents zero-size weirdness)
+    if (step3.classList.contains("hidden")) return;
+
+    const pad = 12;
+
+    // Use stable dimensions
+    const cardW = step3.clientWidth;
+    const cardH = step3.clientHeight;
+
+    const btnW = noBtn.offsetWidth || 120;
+    const btnH = noBtn.offsetHeight || 44;
+
+    // Keep it away from the top title + question area
+    const minTop = 120;
+    const maxLeft = Math.max(pad, cardW - btnW - pad);
+    const maxTop  = Math.max(minTop, cardH - btnH - pad);
+
+    // random position within card
+    const left = randInt(pad, Math.floor(maxLeft));
+    const top  = randInt(minTop, Math.floor(maxTop));
+
+    noBtn.style.left = left + "px";
+    noBtn.style.top  = top + "px";
+    noBtn.style.transform = "translate(0,0)";
+  }
+
+  function runAway() {
+    placeNoButton();
+  }
+
+  // runs away on hover + mobile touch
+  noBtn.addEventListener("mouseenter", runAway);
+  noBtn.addEventListener("mouseover", runAway);
+  noBtn.addEventListener("touchstart", (e) => { e.preventDefault(); runAway(); }, { passive: false });
+
+  noBtn.addEventListener("click", (e) => {
+    e.preventDefault();
+    alert("Nice try 😌 Try again ❤️💘");
+    runAway();
+  });
+
+  // ===== STEP 3: YES -> Heartbeat animation =====
+  const yesBtn = $("finalYes");
+  const overlay = $("heartOverlay");
+
+  yesBtn.addEventListener("click", () => {
+    // Romantic pause moment
+    step3.classList.add("card-love");
+    overlay.classList.add("show", "beat");
+    yesBtn.classList.add("beat");
+
+    setTimeout(() => {
+      $("finalMsg").textContent =
+        `${herName}, you just made me the happiest person alive 🥹✨\n` +
+        `My heart is officially yours 💘\n` +
+        `Now come here… I’m spoiling you this Valentine’s Day 😏🌹`;
+      show("step4");
+    }, 1400);
+  });
+
+  window.addEventListener("resize", () => {
+    if (!step3.classList.contains("hidden")) placeNoButton();
+  });
+</script>
+
+</body>
+</html>
